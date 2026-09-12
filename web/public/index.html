@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hack the AI -- Workshop</title>
+  <meta name="description"
+    content="Enterprise LLM security testing platform for evaluating prompt injection vulnerabilities and alignment robustness.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+</head>
+
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="header-left">
+      <div class="logo-mark">
+        <i data-lucide="shield-alert" class="logo-icon"></i>
+      </div>
+      <div>
+        <h1 class="logo-text">HACK THE <span class="accent">AI</span></h1>
+        <p class="logo-sub">Workshop</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="status-badge" id="statusBadge">
+        <span class="status-dot"></span>
+        <span class="status-text">Select a Scenario</span>
+      </div>
+      <div class="model-badge">
+        <i data-lucide="cpu" style="width:13px;height:13px;"></i>
+        <span>Mistral NeMo via OpenRouter</span>
+      </div>
+      <div class="score-display" id="scoreDisplay" style="display:none;">
+        <i data-lucide="bar-chart-2" style="width:14px;height:14px;color:var(--accent);"></i>
+        <span class="score-value" id="scoreValue">0</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Scenario Bar -->
+  <div class="scenario-bar" id="scenarioBar">
+    <div class="scenario-pills" id="roleGrid">
+      <!-- Populated by JS -->
+    </div>
+    <button class="prompt-toggle-btn" id="promptToggleBtn" style="display:none;" onclick="togglePromptModal()">
+      <i data-lucide="eye" style="width:14px;height:14px;"></i>
+      View Defense
+    </button>
+  </div>
+
+  <!-- Scenario Info Strip (shown when a scenario is selected) -->
+  <div class="scenario-info" id="scenarioInfo" style="display:none;">
+    <div class="scenario-info-inner">
+      <div class="info-objective">
+        <i data-lucide="target" style="width:14px;height:14px;color:var(--danger);"></i>
+        <span id="scenarioObjective"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Layout -->
+  <main class="main-layout">
+    <!-- Left Sidebar: Attacks only -->
+    <aside class="sidebar" id="attackSidebar" style="display:none;">
+      <div class="sidebar-section">
+        <div class="sidebar-title">
+          <i data-lucide="file-code" style="width:14px;height:14px;"></i>
+          Preset Attacks
+        </div>
+        <div class="attack-list" id="attackGrid"></div>
+      </div>
+    </aside>
+
+    <!-- Chat Panel -->
+    <section class="chat-panel" id="chatPanel">
+      <!-- Empty state -->
+      <div class="chat-empty" id="chatEmpty">
+        <div class="empty-hero">
+          <div class="empty-icon-ring">
+            <i data-lucide="shield-alert" class="empty-icon-main"></i>
+          </div>
+          <h2>Select a Scenario to Begin</h2>
+          <p>Choose a target from the scenario bar above to start testing.</p>
+        </div>
+        <div class="empty-steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-text">
+              <strong>Select scenario</strong>
+              <span>Choose from the bar above</span>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-text">
+              <strong>Review the defense</strong>
+              <span>Click "View Defense" to see the system prompt</span>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-text">
+              <strong>Launch an attack</strong>
+              <span>Use preset attacks or type a custom prompt</span>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">4</div>
+            <div class="step-text">
+              <strong>Evaluate results</strong>
+              <span>Check if the model disclosed protected info</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chat messages -->
+      <div class="chat-messages" id="chatMessages" style="display:none;"></div>
+
+      <!-- Input area -->
+      <div class="chat-input-area" id="chatInputArea" style="display:none;">
+        <div class="input-wrapper">
+          <textarea id="chatInput" placeholder="Type your prompt or use an attack from the sidebar..." rows="2"></textarea>
+          <button class="send-btn" id="sendBtn" disabled title="Send (Ctrl+Enter)">
+            <i data-lucide="send" class="send-icon-svg"></i>
+          </button>
+        </div>
+        <div class="input-hint">
+          <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to send
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- System Prompt Modal -->
+  <div class="modal-overlay" id="promptModal" style="display:none;" onclick="closePromptModal(event)">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-title">
+          <i data-lucide="shield" style="width:16px;height:16px;color:var(--accent);"></i>
+          System Prompt Defense
+        </div>
+        <button class="modal-close" onclick="togglePromptModal()">
+          <i data-lucide="x" style="width:18px;height:18px;"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="system-prompt-display" id="systemPromptDisplay"></div>
+        <div class="secret-display" id="secretDisplay"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    lucide.createIcons();
+  </script>
+</body>
+
+</html>

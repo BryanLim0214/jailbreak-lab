@@ -1,0 +1,35 @@
+# ---- Secrets: never commit ----
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+*.pem
+*.key
+
+# ---- Local tooling / editor state (contains machine-specific permission rules) ----
+.claude/
+wrox-project-sync/
+.vscode/
+.idea/
+
+# ---- Dependencies & build output ----
+node_modules/
+.netlify/
+.vercel/
+dist/
+build/
+
+# ---- Archives & large binaries ----
+*.rar
+*.zip
+*.7z
+*.tar.gz
+
+# ---- OS / logs ----
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+npm-debug.log*

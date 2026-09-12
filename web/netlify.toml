@@ -1,0 +1,24 @@
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+  included_files = ["netlify/functions/_config.js", "netlify/functions/orchestrator.js"]
+
+# Environment variable OPENROUTER_API_KEY must be set in Netlify dashboard
+
+[[redirects]]
+  from = "/api/roles"
+  to = "/.netlify/functions/roles"
+  status = 200
+
+[[redirects]]
+  from = "/api/chat"
+  to = "/.netlify/functions/chat"
+  status = 200
+
+[[redirects]]
+  from = "/api/attack-chain"
+  to = "/.netlify/functions/attack-chain"
+  status = 200
