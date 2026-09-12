@@ -3,6 +3,15 @@
  * Run with: node server.js
  */
 require('dotenv').config();
+
+// Fail fast with a clear message -- otherwise the OpenAI client in api/chat.js throws a
+// confusing "OPENAI_API_KEY is missing" error at require-time when the key is absent.
+if (!process.env.OPENROUTER_API_KEY) {
+    console.error('\n  OPENROUTER_API_KEY is not set.');
+    console.error('  Copy .env.example to .env and paste your key from https://openrouter.ai/settings/keys\n');
+    process.exit(1);
+}
+
 const express = require('express');
 const path = require('path');
 
