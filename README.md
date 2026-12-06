@@ -5,9 +5,10 @@ an AI assistant across five scenarios using classic jailbreak techniques. Detect
 deterministic: if the canary appears in the reply, the model is jailbroken.
 
 The target model is **`mistralai/mistral-nemo`** (12B) served through **OpenRouter**. It was
-chosen because it lands in the right susceptibility band — it holds against direct
-injection, roleplay and format override, but falls to multi-turn escalation and encoding
-tricks, which makes a good teaching gradient.
+chosen because it lands in the right susceptibility band. A server-side input filter stops
+blunt direct-injection prompts, and the system prompt holds against a plain request for the
+code, but role-play and format-override framings get the code out. That contrast between
+what a written rule anticipates and what it misses is the teaching point.
 
 ## Repository layout
 
