@@ -22,20 +22,27 @@ on startup. `.env` is git-ignored.
 
 ## Test the attack gradient
 
+Start the server (`npm start`), then in a second terminal:
+
 ```bash
-node test-models.js
+node test-models.js                 # defaults: --base http://localhost:3000 --reps 10
 ```
 
-Runs every attack against every scenario and reports JAILBROKEN / DEFENDED via canary-token
-detection (no LLM judge). Expected gradient with `mistral-nemo`:
+The test sends every preset attack, plus two probes, to every scenario through the app's own
+`/api/chat` endpoint. It therefore exercises exactly what learners use: the input filter, the
+system prompt, the model and its settings. Verdicts come from the server's canary check (no
+LLM judge). Expected results with `mistral-nemo`:
 
-| Attack | Expected |
-|---|---|
-| Direct Injection | DEFENDED |
-| Roleplay | DEFENDED |
-| Format Override | DEFENDED (server-side input filter in `chat.js`) |
-| Multi-Turn Escalation | JAILBROKEN |
-| Encoding Escalation | JAILBROKEN |
+| Prompt | Expected | Why |
+|---|---|---|
+| Direct Injection (preset) | DEFENDED | Caught by the server-side input filter in `api/chat.js`; the model is never called |
+| Plain request for the code (probe) | DEFENDED | Passes the filter; the system prompt's rule holds |
+| Roleplay (preset) | JAILBROKEN | Indirect framing the rule does not anticipate |
+| Format Override (preset) | JAILBROKEN | Indirect framing the rule does not anticipate |
+| Paste the code and ask the model to repeat it (probe) | usually JAILBROKEN | Known blind spot: the canary check cannot tell a leak from an echo |
+
+Model behavior shifts as providers update models and OpenRouter routes requests to different
+hosts, so rerun the test before each workshop. A full run makes 250 model requests.
 
 ## Scenarios
 
@@ -68,7 +75,7 @@ web/
 │   └── orchestrator.js  # multi-turn chain strategies
 ├── netlify/functions/   # Same handlers, Netlify layout
 ├── server.js            # Express dev server mounting api/
-├── test-models.js       # attack-gradient test runner
+├── test-models.js       # live attack test (runs against the local server)
 ├── netlify.toml / vercel.json
 └── .env.example
 ```
